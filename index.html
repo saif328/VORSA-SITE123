@@ -2,413 +2,828 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>محول العملات الاحترافي</title>
-    <!-- استيراد الخطوط والأيقونات -->
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, orientation=landscape">
+    <title>سباق الملوك 3D - النسخة العرضية</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <style>
-        /* --- CSS: التنسيق والتصميم --- */
-        :root {
-            --primary: #2563eb;
-            --primary-dark: #1e40af;
-            --bg-light: #f8fafc;
-            --text-dark: #1e293b;
-            --text-muted: #64748b;
-            --white: #ffffff;
-            --border: #e2e8f0;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Tajawal', sans-serif;
-        }
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
 
         body {
-            background-color: var(--bg-light);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .card {
-            background: var(--white);
-            width: 100%;
-            max-width: 450px;
-            border-radius: 24px;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            margin: 0;
+            padding: 0;
             overflow: hidden;
-            border: 1px solid var(--border);
+            font-family: 'Cairo', sans-serif;
+            background-color: #020617;
+            touch-action: none;
         }
 
-        .header {
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            padding: 40px 20px;
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .hud {
+            position: absolute;
+            top: 10px;
+            right: 10px;
             color: white;
-            text-align: center;
-            position: relative;
-        }
-
-        .header h1 {
-            font-size: 1.5rem;
-            margin-bottom: 5px;
-        }
-
-        .header p {
-            font-size: 0.9rem;
-            opacity: 0.9;
-        }
-
-        .icon-box {
-            background: rgba(255, 255, 255, 0.2);
-            width: 50px;
-            height: 50px;
+            font-size: 16px;
+            background: rgba(15, 23, 42, 0.85);
+            padding: 10px 20px;
             border-radius: 12px;
+            border: 2px solid #6366f1;
+            pointer-events: auto;
+            backdrop-filter: blur(5px);
             display: flex;
+            gap: 20px;
+        }
+
+        .menu {
+            position: absolute;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.9);
+            display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            margin: 0 auto 15px;
-        }
-
-        .content {
-            padding: 30px;
-        }
-
-        .input-group {
-            background: #f1f5f9;
-            padding: 15px;
-            border-radius: 16px;
-            border: 1px solid var(--border);
-            margin-bottom: 20px;
-        }
-
-        .input-group label {
-            display: block;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-            font-weight: 500;
-        }
-
-        .input-flex {
-            display: flex;
-            gap: 10px;
-        }
-
-        input[type="number"], select {
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 12px;
-            font-size: 1rem;
-            font-weight: 600;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-
-        input[type="number"] {
-            flex: 1;
-        }
-
-        select {
-            width: 110px;
-            cursor: pointer;
-        }
-
-        input:focus, select:focus {
-            border-color: var(--primary);
-        }
-
-        .swap-container {
-            display: flex;
-            justify-content: center;
-            margin: -35px 0 -15px;
-            position: relative;
-            z-index: 2;
-        }
-
-        .swap-btn {
-            background: white;
-            border: 1px solid var(--border);
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
-            color: var(--text-muted);
-            transition: all 0.3s;
-        }
-
-        .swap-btn:hover {
-            color: var(--primary);
-            transform: rotate(180deg);
-            border-color: var(--primary);
-        }
-
-        .result-section {
+            color: white;
+            pointer-events: auto;
+            z-index: 20;
             text-align: center;
-            margin-top: 30px;
-            padding-top: 20px;
-            border-top: 1px solid #f1f5f9;
         }
 
-        .result-label {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-bottom: 10px;
-        }
-
-        .result-value {
-            font-size: 2.2rem;
-            font-weight: 700;
-            color: var(--text-dark);
-            display: flex;
-            justify-content: center;
-            align-items: baseline;
-            gap: 8px;
-            direction: ltr; /* لضمان ترتيب العملة والمبلغ */
-        }
-
-        .result-currency {
-            font-size: 1.2rem;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
-
-        .info-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: #eff6ff;
-            color: var(--primary);
-            padding: 8px 16px;
+        .shop-container {
+            width: 80%;
+            max-width: 600px;
+            background: #1e293b;
+            padding: 20px;
             border-radius: 20px;
-            font-size: 0.85rem;
-            margin-top: 20px;
-            font-weight: 500;
-            direction: ltr;
+            max-height: 90vh;
+            overflow-y: auto;
         }
 
-        .footer {
-            background: #f8fafc;
-            padding: 15px 30px;
-            border-top: 1px solid var(--border);
+        .car-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 0.75rem;
-            color: var(--text-muted);
+            background: #0f172a;
+            margin: 8px 0;
+            padding: 10px 15px;
+            border-radius: 12px;
         }
 
-        .refresh-btn {
-            background: none;
+        .btn {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
             border: none;
-            color: var(--primary);
+            color: white;
+            padding: 10px 20px;
+            font-size: 14px;
+            border-radius: 10px;
             cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-whatsapp {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 40px;
+            box-sizing: border-box;
+            pointer-events: none;
+        }
+
+        .control-group { display: flex; gap: 15px; pointer-events: auto; }
+        .joy-btn {
+            width: 70px;
+            height: 70px;
+            background: rgba(255,255,255,0.15);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 15px;
             display: flex;
             align-items: center;
-            gap: 4px;
-            font-weight: 600;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            backdrop-filter: blur(5px);
+            user-select: none;
         }
 
-        .refresh-btn:hover {
-            text-decoration: underline;
-        }
-
-        .spinning {
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        .error-msg {
-            background: #fff7ed;
-            color: #c2410c;
-            padding: 12px;
-            border-radius: 10px;
-            font-size: 0.8rem;
-            margin-bottom: 20px;
-            border: 1px solid #ffedd5;
+        #orientation-msg {
             display: none;
+            position: fixed;
+            inset: 0;
+            background: #020617;
+            z-index: 100;
+            color: white;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        @media (orientation: portrait) {
+            #orientation-msg { display: flex; }
         }
     </style>
 </head>
 <body>
 
-    <div class="card">
-        <!-- الترويسة -->
-        <div class="header">
-            <div class="icon-box">
-                <i data-lucide="coins"></i>
-            </div>
-            <h1>محول العملات المباشر</h1>
-            <p>حوّل بين الدولار والجنيه وأكثر</p>
+    <div id="orientation-msg">
+        <h2>🔄 يرجى تدوير الهاتف</h2>
+        <p>العب بوضع العرض (أفقي) لتجربة أفضل</p>
+    </div>
+
+    <div id="ui-layer">
+        <div class="hud">
+            <div>النقاط: <span id="currentScore">0</span></div>
+            <div style="color: #fbbf24;">الرصيد: <span id="totalPointsDisplay">0</span></div>
         </div>
 
-        <div class="content">
-            <div id="errorBox" class="error-msg">
-                عذراً، فشل الاتصال بالإنترنت. يتم عرض أسعار تقريبية.
+        <div id="main-menu" class="menu">
+            <h1 style="margin-bottom: 5px;">سباق الملوك 3D</h1>
+            <p id="ai-commentary" style="font-size: 14px; color: #94a3b8; margin-bottom: 15px;">استعد لتجربة العالم الواسع!</p>
+            
+            <div id="results-section" style="display: none; margin-bottom: 15px;">
+                <h2 style="color: #fbbf24;">+ <span id="earnedPoints">0</span> نقطة</h2>
             </div>
 
-            <!-- إدخال المبلغ -->
-            <div class="input-group">
-                <label>أدخل المبلغ</label>
-                <div class="input-flex">
-                    <input type="number" id="amountInput" value="1" min="0" step="any">
-                    <select id="fromCurrency">
-                        <option value="USD" selected>USD</option>
-                        <option value="EGP">EGP</option>
-                        <option value="EUR">EUR</option>
-                        <option value="GBP">GBP</option>
-                        <option value="SAR">SAR</option>
-                        <option value="AED">AED</option>
-                        <option value="KWD">KWD</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- زر التبديل -->
-            <div class="swap-container">
-                <button class="swap-btn" id="swapBtn">
-                    <i data-lucide="arrow-up-down"></i>
-                </button>
-            </div>
-
-            <!-- العملة المستهدفة -->
-            <div class="input-group">
-                <label>إلى عملة</label>
-                <div class="input-flex">
-                    <select id="toCurrency" style="width: 100%;">
-                        <option value="USD">🇺🇸 دولار أمريكي (USD)</option>
-                        <option value="EGP" selected>🇪🇬 جنيه مصري (EGP)</option>
-                        <option value="EUR">🇪🇺 يورو (EUR)</option>
-                        <option value="GBP">🇬🇧 جنيه إسترليني (GBP)</option>
-                        <option value="SAR">🇸🇦 ريال سعودي (SAR)</option>
-                        <option value="AED">🇦🇪 درهم إماراتي (AED)</option>
-                        <option value="KWD">🇰🇼 دينار كويتي (KWD)</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- النتيجة -->
-            <div class="result-section">
-                <p class="result-label">النتيجة المحسوبة</p>
-                <div class="result-value">
-                    <span id="resultCurrencyText" class="result-currency">EGP</span>
-                    <span id="resultValueText">0.00</span>
-                </div>
-                <div class="info-badge">
-                    <i data-lucide="info" style="width: 14px;"></i>
-                    <span id="rateInfoText">1 USD = 47.30 EGP</span>
-                </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn" onclick="startGame()" style="width: 150px;">ابدأ الآن</button>
+                <button class="btn" style="background: #334155;" onclick="toggleShop(true)">المتجر</button>
+                <button class="btn" style="background: #ec4899;" onclick="generateSmartReport()">تحليل AI</button>
             </div>
         </div>
 
-        <!-- التذييل -->
-        <div class="footer">
-            <div>آخر تحديث: <span id="lastUpdateText">جاري التحميل...</span></div>
-            <button class="refresh-btn" id="refreshBtn">
-                <i data-lucide="refresh-cw" id="refreshIcon" style="width: 14px;"></i>
-                تحديث
-            </button>
+        <div id="shop" class="menu" style="display: none;">
+            <div class="shop-container">
+                <h3>متجر السيارات والشحن</h3>
+                <div id="carList"></div>
+                <button class="btn btn-whatsapp" onclick="redirectToWhatsApp()">💬 شحن رصيد (واتساب)</button>
+                <button class="btn" style="background: #475569; width: 100%; margin-top: 10px;" onclick="toggleShop(false)">رجوع</button>
+            </div>
+        </div>
+
+        <div id="controls">
+            <div class="control-group">
+                <div class="joy-btn" id="btnLeft">◀</div>
+                <div class="joy-btn" id="btnRight">▶</div>
+            </div>
+            <div class="control-group">
+                <div class="joy-btn" id="btnGas" style="background: rgba(34, 197, 94, 0.3); border-color: #22c55e;">دواس</div>
+            </div>
         </div>
     </div>
 
-    <script>
-        /* --- JavaScript: المنطق والبرمجة --- */
+<script>
+    let scene, camera, renderer, playerCar, ground;
+    let score = 0, totalPoints = parseInt(localStorage.getItem('carPoints')) || 0;
+    let gameActive = false, speed = 0;
+    let roadSegments = [], obstacles = [], coins = [];
+    
+    const ROAD_TEX = 'https://i.ibb.co/WWxTRkSj/road.jpg'; 
+    const CAR_TEX = 'https://i.ibb.co/CpGKFYgy/car.jpg';
+
+    const carData = [
+        { id: 0, name: "سيارة المبتدئين", price: 0, speedMult: 1, tex: CAR_TEX },
+        { id: 1, name: "الوحش النفاث", price: 50000, speedMult: 1.6, color: 0x06b6d4 },
+        { id: 2, name: "إعصار الصحراء", price: 250000, speedMult: 2.3, color: 0xf59e0b },
+        { id: 3, name: "ملك السباقات", price: 1000000, speedMult: 3.5, color: 0xffffff }
+    ];
+
+    let currentCarIdx = parseInt(localStorage.getItem('selectedCar')) || 0;
+    let ownedCars = JSON.parse(localStorage.getItem('ownedCars')) || [0];
+    const loader = new THREE.TextureLoader();
+
+    function init() {
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x87ceeb); // Sky blue
+        scene.fog = new THREE.Fog(0x87ceeb, 50, 500);
+
+        camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 2000);
         
-        // البيانات الاحتياطية (Fallback)
-        const fallbackRates = {
-            USD: 1, EGP: 47.30, EUR: 0.92, GBP: 0.79, SAR: 3.75, AED: 3.67, KWD: 0.31
-        };
+        renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        document.body.appendChild(renderer.domElement);
 
-        let currentRates = { ...fallbackRates };
-        const apiURL = 'https://open.er-api.com/v6/latest/USD';
+        scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+        const sun = new THREE.DirectionalLight(0xffffff, 1.0);
+        sun.position.set(100, 200, 100);
+        scene.add(sun);
 
-        // عناصر واجهة المستخدم
-        const amountInput = document.getElementById('amountInput');
-        const fromSelect = document.getElementById('fromCurrency');
-        const toSelect = document.getElementById('toCurrency');
-        const resultValue = document.getElementById('resultValueText');
-        const resultCurrency = document.getElementById('resultCurrencyText');
-        const rateInfo = document.getElementById('rateInfoText');
-        const lastUpdate = document.getElementById('lastUpdateText');
-        const errorBox = document.getElementById('errorBox');
-        const swapBtn = document.getElementById('swapBtn');
-        const refreshBtn = document.getElementById('refreshBtn');
-        const refreshIcon = document.getElementById('refreshIcon');
+        createEnvironment();
+        createPlayerCar();
+        updateShopUI();
+        
+        window.addEventListener('resize', onWindowResize);
+        animate();
+    }
 
-        // جلب أسعار الصرف من الإنترنت
-        async function fetchRates() {
-            refreshIcon.classList.add('spinning');
-            try {
-                const response = await fetch(apiURL);
-                if (!response.ok) throw new Error('Network response was not ok');
-                const data = await response.json();
-                
-                currentRates = data.rates;
-                const now = new Date();
-                lastUpdate.innerText = now.toLocaleTimeString('ar-EG', {hour: '2-digit', minute:'2-digit'});
-                errorBox.style.display = 'none';
-            } catch (error) {
-                console.error("Fetch error:", error);
-                errorBox.style.display = 'block';
-                lastUpdate.innerText = "بيانات قديمة";
-            } finally {
-                refreshIcon.classList.remove('spinning');
-                updateConversion();
+    function createEnvironment() {
+        // الأرضية العشبية الجميلة
+        const groundGeo = new THREE.PlaneGeometry(2000, 2000);
+        const groundMat = new THREE.MeshPhongMaterial({ color: 0x2d5a27 }); // Dark Grass
+        ground = new THREE.Mesh(groundGeo, groundMat);
+        ground.rotation.x = -Math.PI / 2;
+        ground.position.y = -0.1;
+        scene.add(ground);
+
+        // الطريق
+        const roadTex = loader.load(ROAD_TEX);
+        roadTex.wrapS = roadTex.wrapT = THREE.RepeatWrapping;
+        roadTex.repeat.set(1, 10);
+        const roadGeo = new THREE.PlaneGeometry(30, 400);
+        const roadMat = new THREE.MeshPhongMaterial({ map: roadTex });
+
+        for(let i=0; i<5; i++) {
+            const seg = new THREE.Mesh(roadGeo, roadMat);
+            seg.rotation.x = -Math.PI / 2;
+            seg.position.z = -i * 400;
+            scene.add(seg);
+            roadSegments.push(seg);
+        }
+    }
+
+    function createPlayerCar() {
+        if(playerCar) scene.remove(playerCar);
+        playerCar = new THREE.Group();
+        const data = carData[currentCarIdx];
+        
+        const mat = data.tex ? new THREE.MeshPhongMaterial({ map: loader.load(data.tex) }) : new THREE.MeshPhongMaterial({ color: data.color });
+        const body = new THREE.Mesh(new THREE.BoxGeometry(2, 0.8, 4), mat);
+        body.position.y = 0.6;
+        playerCar.add(body);
+
+        const wheels = [[-1.1,0.4,1.3], [1.1,0.4,1.3], [-1.1,0.4,-1.3], [1.1,0.4,-1.3]];
+        wheels.forEach(p => {
+            const w = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.5, 12), new THREE.MeshPhongMaterial({ color: 0x111111 }));
+            w.rotation.z = Math.PI/2;
+            w.position.set(p[0], p[1], p[2]);
+            playerCar.add(w);
+        });
+        scene.add(playerCar);
+    }
+
+    function spawnFast() {
+        // تفريغ العوائق القديمة
+        obstacles.forEach(o => scene.remove(o));
+        coins.forEach(c => scene.remove(c));
+        obstacles = []; coins = [];
+
+        // توليد عوائق مكثف لمسافة طويلة مسبقاً
+        for(let i=0; i<30; i++) {
+            const z = -(i * 60 + 100);
+            const x = (Math.random() - 0.5) * 26;
+            
+            // عائق
+            const obs = new THREE.Mesh(new THREE.BoxGeometry(5, 3, 3), new THREE.MeshPhongMaterial({ color: 0x475569 }));
+            obs.position.set(x, 1.5, z);
+            scene.add(obs);
+            obstacles.push(obs);
+
+            // عملة بجانبه
+            const coin = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.2, 8, 16), new THREE.MeshPhongMaterial({ color: 0xfcd34d }));
+            coin.position.set(-x, 1.2, z - 20);
+            coin.rotation.y = Math.PI/2;
+            scene.add(coin);
+            coins.push(coin);
+        }
+    }
+
+    function startGame() {
+        document.getElementById('main-menu').style.display = 'none';
+        gameActive = true;
+        score = 0; speed = 0;
+        playerCar.position.set(0,0,0);
+        spawnFast();
+    }
+
+    function endGame() {
+        gameActive = false;
+        totalPoints += Math.floor(score);
+        localStorage.setItem('carPoints', totalPoints);
+        document.getElementById('main-menu').style.display = 'flex';
+        document.getElementById('results-section').style.display = 'block';
+        document.getElementById('earnedPoints').innerText = Math.floor(score);
+        document.getElementById('totalPointsDisplay').innerText = totalPoints;
+        updateShopUI();
+    }
+
+    function update() {
+        if (!gameActive) return;
+        const mult = carData[currentCarIdx].speedMult;
+        
+        if (keys['ArrowUp'] || ctrls.gas) speed += 0.02 * mult;
+        else speed *= 0.97;
+
+        if (keys['ArrowLeft'] || ctrls.left) playerCar.position.x += 0.3;
+        if (keys['ArrowRight'] || ctrls.right) playerCar.position.x -= 0.3;
+
+        playerCar.position.x = Math.max(-14, Math.min(14, playerCar.position.x));
+        playerCar.position.z -= speed;
+
+        camera.position.set(playerCar.position.x * 0.5, 6, playerCar.position.z + 14);
+        camera.lookAt(playerCar.position.x, 2, playerCar.position.z - 10);
+        ground.position.z = playerCar.position.z;
+
+        roadSegments.forEach(s => { if (camera.position.z - s.position.z < -100) s.position.z -= 2000; });
+
+        obstacles.forEach((o, i) => {
+            if(playerCar.position.distanceTo(o.position) < 3.2) endGame();
+            if(o.position.z > playerCar.position.z + 20) {
+                o.position.z -= 1800; // إعادة تدوير العائق للأمام فوراً
+                o.position.x = (Math.random() - 0.5) * 26;
             }
-        }
+        });
 
-        // منطق الحساب والتحويل
-        function updateConversion() {
-            const amount = parseFloat(amountInput.value) || 0;
-            const from = fromSelect.value;
-            const to = toSelect.value;
-
-            if (currentRates[from] && currentRates[to]) {
-                // التحويل: المبلغ / سعر عملة المصدر * سعر عملة الهدف
-                const converted = (amount / currentRates[from]) * currentRates[to];
-                resultValue.innerText = converted.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                resultCurrency.innerText = to;
-
-                // تحديث نص معلومة الصرف (1 وحدة كم تساوي)
-                const singleRate = (1 / currentRates[from]) * currentRates[to];
-                rateInfo.innerText = `1 ${from} = ${singleRate.toFixed(4)} ${to}`;
+        coins.forEach((c, i) => {
+            c.rotation.z += 0.1;
+            if(playerCar.position.distanceTo(c.position) < 2.5) {
+                score += 1000;
+                c.position.z -= 1800;
+            } else if(c.position.z > playerCar.position.z + 20) {
+                c.position.z -= 1800;
             }
+        });
+
+        score += speed;
+        document.getElementById('currentScore').innerText = Math.floor(score);
+    }
+
+    // Controls Logic
+    const ctrls = { left: false, right: false, gas: false };
+    const keys = {};
+    function setupBtn(id, k) {
+        const el = document.getElementById(id);
+        el.addEventListener('touchstart', (e) => { e.preventDefault(); ctrls[k] = true; });
+        el.addEventListener('touchend', () => { ctrls[k] = false; });
+    }
+    setupBtn('btnLeft', 'left'); setupBtn('btnRight', 'right'); setupBtn('btnGas', 'gas');
+    window.addEventListener('keydown', e => keys[e.code] = true);
+    window.addEventListener('keyup', e => keys[e.code] = false);
+
+    function updateShopUI() {
+        document.getElementById('totalPointsDisplay').innerText = totalPoints;
+        const list = document.getElementById('carList');
+        list.innerHTML = '';
+        carData.forEach((car, idx) => {
+            const owned = ownedCars.includes(idx);
+            const active = currentCarIdx === idx;
+            list.innerHTML += `
+                <div class="car-item">
+                    <div><b>${car.name}</b><br><small>${owned?'مملوكة':car.price+' نقطة'}</small></div>
+                    <button class="btn" style="background:${active?'#10b981':(owned?'#4f46e5':'#f59e0b')}" 
+                    onclick="buyOrSelect(${idx})">${active?'نشطة':(owned?'اختيار':'شراء')}</button>
+                </div>`;
+        });
+    }
+
+    function buyOrSelect(idx) {
+        if(ownedCars.includes(idx)) currentCarIdx = idx;
+        else if(totalPoints >= carData[idx].price) {
+            totalPoints -= carData[idx].price;
+            ownedCars.push(idx);
+            currentCarIdx = idx;
+            localStorage.setItem('carPoints', totalPoints);
+            localStorage.setItem('ownedCars', JSON.stringify(ownedCars));
+        }
+        localStorage.setItem('selectedCar', currentCarIdx);
+        createPlayerCar();
+        updateShopUI();
+    }
+
+    function toggleShop(s) { document.getElementById('shop').style.display = s ? 'flex' : 'none'; }
+    function redirectToWhatsApp() { window.open('https://wa.me/201213703138?text=أريد شحن عملات', '_blank'); }
+    function animate() { requestAnimationFrame(animate); update(); renderer.render(scene, camera); }
+    function onWindowResize() { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); }
+    window.onload = init;
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, orientation=landscape">
+    <title>سباق الملوك 3D - النسخة العرضية</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Cairo', sans-serif;
+            background-color: #020617;
+            touch-action: none;
         }
 
-        // تبديل العملات
-        function swapCurrencies() {
-            const temp = fromSelect.value;
-            fromSelect.value = toSelect.value;
-            toSelect.value = temp;
-            updateConversion();
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
         }
 
-        // مستمعي الأحداث (Event Listeners)
-        amountInput.addEventListener('input', updateConversion);
-        fromSelect.addEventListener('change', updateConversion);
-        toSelect.addEventListener('change', updateConversion);
-        swapBtn.addEventListener('click', swapCurrencies);
-        refreshBtn.addEventListener('click', fetchRates);
+        .hud {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            color: white;
+            font-size: 16px;
+            background: rgba(15, 23, 42, 0.85);
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: 2px solid #6366f1;
+            pointer-events: auto;
+            backdrop-filter: blur(5px);
+            display: flex;
+            gap: 20px;
+        }
 
-        // البدء عند تحميل الصفحة
-        window.onload = () => {
-            lucide.createIcons(); // تفعيل الأيقونات
-            fetchRates();
-        };
-    </script>
+        .menu {
+            position: absolute;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            pointer-events: auto;
+            z-index: 20;
+            text-align: center;
+        }
+
+        .shop-container {
+            width: 80%;
+            max-width: 600px;
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 20px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .car-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0f172a;
+            margin: 8px 0;
+            padding: 10px 15px;
+            border-radius: 12px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            font-size: 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-whatsapp {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 40px;
+            box-sizing: border-box;
+            pointer-events: none;
+        }
+
+        .control-group { display: flex; gap: 15px; pointer-events: auto; }
+        .joy-btn {
+            width: 70px;
+            height: 70px;
+            background: rgba(255,255,255,0.15);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            backdrop-filter: blur(5px);
+            user-select: none;
+        }
+
+        #orientation-msg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #020617;
+            z-index: 100;
+            color: white;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        @media (orientation: portrait) {
+            #orientation-msg { display: flex; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="orientation-msg">
+        <h2>🔄 يرجى تدوير الهاتف</h2>
+        <p>العب بوضع العرض (أفقي) لتجربة أفضل</p>
+    </div>
+
+    <div id="ui-layer">
+        <div class="hud">
+            <div>النقاط: <span id="currentScore">0</span></div>
+            <div style="color: #fbbf24;">الرصيد: <span id="totalPointsDisplay">0</span></div>
+        </div>
+
+        <div id="main-menu" class="menu">
+            <h1 style="margin-bottom: 5px;">سباق الملوك 3D</h1>
+            <p id="ai-commentary" style="font-size: 14px; color: #94a3b8; margin-bottom: 15px;">استعد لتجربة العالم الواسع!</p>
+            
+            <div id="results-section" style="display: none; margin-bottom: 15px;">
+                <h2 style="color: #fbbf24;">+ <span id="earnedPoints">0</span> نقطة</h2>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button class="btn" onclick="startGame()" style="width: 150px;">ابدأ الآن</button>
+                <button class="btn" style="background: #334155;" onclick="toggleShop(true)">المتجر</button>
+                <button class="btn" style="background: #ec4899;" onclick="generateSmartReport()">تحليل AI</button>
+            </div>
+        </div>
+
+        <div id="shop" class="menu" style="display: none;">
+            <div class="shop-container">
+                <h3>متجر السيارات والشحن</h3>
+                <div id="carList"></div>
+                <button class="btn btn-whatsapp" onclick="redirectToWhatsApp()">💬 شحن رصيد (واتساب)</button>
+                <button class="btn" style="background: #475569; width: 100%; margin-top: 10px;" onclick="toggleShop(false)">رجوع</button>
+            </div>
+        </div>
+
+        <div id="controls">
+            <div class="control-group">
+                <div class="joy-btn" id="btnLeft">◀</div>
+                <div class="joy-btn" id="btnRight">▶</div>
+            </div>
+            <div class="control-group">
+                <div class="joy-btn" id="btnGas" style="background: rgba(34, 197, 94, 0.3); border-color: #22c55e;">دواس</div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    let scene, camera, renderer, playerCar, ground;
+    let score = 0, totalPoints = parseInt(localStorage.getItem('carPoints')) || 0;
+    let gameActive = false, speed = 0;
+    let roadSegments = [], obstacles = [], coins = [];
+    
+    const ROAD_TEX = 'https://i.ibb.co/WWxTRkSj/road.jpg'; 
+    const CAR_TEX = 'https://i.ibb.co/CpGKFYgy/car.jpg';
+
+    const carData = [
+        { id: 0, name: "سيارة المبتدئين", price: 0, speedMult: 1, tex: CAR_TEX },
+        { id: 1, name: "الوحش النفاث", price: 50000, speedMult: 1.6, color: 0x06b6d4 },
+        { id: 2, name: "إعصار الصحراء", price: 250000, speedMult: 2.3, color: 0xf59e0b },
+        { id: 3, name: "ملك السباقات", price: 1000000, speedMult: 3.5, color: 0xffffff }
+    ];
+
+    let currentCarIdx = parseInt(localStorage.getItem('selectedCar')) || 0;
+    let ownedCars = JSON.parse(localStorage.getItem('ownedCars')) || [0];
+    const loader = new THREE.TextureLoader();
+
+    function init() {
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x87ceeb); // Sky blue
+        scene.fog = new THREE.Fog(0x87ceeb, 50, 500);
+
+        camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 2000);
+        
+        renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        document.body.appendChild(renderer.domElement);
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+        const sun = new THREE.DirectionalLight(0xffffff, 1.0);
+        sun.position.set(100, 200, 100);
+        scene.add(sun);
+
+        createEnvironment();
+        createPlayerCar();
+        updateShopUI();
+        
+        window.addEventListener('resize', onWindowResize);
+        animate();
+    }
+
+    function createEnvironment() {
+        // الأرضية العشبية الجميلة
+        const groundGeo = new THREE.PlaneGeometry(2000, 2000);
+        const groundMat = new THREE.MeshPhongMaterial({ color: 0x2d5a27 }); // Dark Grass
+        ground = new THREE.Mesh(groundGeo, groundMat);
+        ground.rotation.x = -Math.PI / 2;
+        ground.position.y = -0.1;
+        scene.add(ground);
+
+        // الطريق
+        const roadTex = loader.load(ROAD_TEX);
+        roadTex.wrapS = roadTex.wrapT = THREE.RepeatWrapping;
+        roadTex.repeat.set(1, 10);
+        const roadGeo = new THREE.PlaneGeometry(30, 400);
+        const roadMat = new THREE.MeshPhongMaterial({ map: roadTex });
+
+        for(let i=0; i<5; i++) {
+            const seg = new THREE.Mesh(roadGeo, roadMat);
+            seg.rotation.x = -Math.PI / 2;
+            seg.position.z = -i * 400;
+            scene.add(seg);
+            roadSegments.push(seg);
+        }
+    }
+
+    function createPlayerCar() {
+        if(playerCar) scene.remove(playerCar);
+        playerCar = new THREE.Group();
+        const data = carData[currentCarIdx];
+        
+        const mat = data.tex ? new THREE.MeshPhongMaterial({ map: loader.load(data.tex) }) : new THREE.MeshPhongMaterial({ color: data.color });
+        const body = new THREE.Mesh(new THREE.BoxGeometry(2, 0.8, 4), mat);
+        body.position.y = 0.6;
+        playerCar.add(body);
+
+        const wheels = [[-1.1,0.4,1.3], [1.1,0.4,1.3], [-1.1,0.4,-1.3], [1.1,0.4,-1.3]];
+        wheels.forEach(p => {
+            const w = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.5, 12), new THREE.MeshPhongMaterial({ color: 0x111111 }));
+            w.rotation.z = Math.PI/2;
+            w.position.set(p[0], p[1], p[2]);
+            playerCar.add(w);
+        });
+        scene.add(playerCar);
+    }
+
+    function spawnFast() {
+        // تفريغ العوائق القديمة
+        obstacles.forEach(o => scene.remove(o));
+        coins.forEach(c => scene.remove(c));
+        obstacles = []; coins = [];
+
+        // توليد عوائق مكثف لمسافة طويلة مسبقاً
+        for(let i=0; i<30; i++) {
+            const z = -(i * 60 + 100);
+            const x = (Math.random() - 0.5) * 26;
+            
+            // عائق
+            const obs = new THREE.Mesh(new THREE.BoxGeometry(5, 3, 3), new THREE.MeshPhongMaterial({ color: 0x475569 }));
+            obs.position.set(x, 1.5, z);
+            scene.add(obs);
+            obstacles.push(obs);
+
+            // عملة بجانبه
+            const coin = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.2, 8, 16), new THREE.MeshPhongMaterial({ color: 0xfcd34d }));
+            coin.position.set(-x, 1.2, z - 20);
+            coin.rotation.y = Math.PI/2;
+            scene.add(coin);
+            coins.push(coin);
+        }
+    }
+
+    function startGame() {
+        document.getElementById('main-menu').style.display = 'none';
+        gameActive = true;
+        score = 0; speed = 0;
+        playerCar.position.set(0,0,0);
+        spawnFast();
+    }
+
+    function endGame() {
+        gameActive = false;
+        totalPoints += Math.floor(score);
+        localStorage.setItem('carPoints', totalPoints);
+        document.getElementById('main-menu').style.display = 'flex';
+        document.getElementById('results-section').style.display = 'block';
+        document.getElementById('earnedPoints').innerText = Math.floor(score);
+        document.getElementById('totalPointsDisplay').innerText = totalPoints;
+        updateShopUI();
+    }
+
+    function update() {
+        if (!gameActive) return;
+        const mult = carData[currentCarIdx].speedMult;
+        
+        if (keys['ArrowUp'] || ctrls.gas) speed += 0.02 * mult;
+        else speed *= 0.97;
+
+        if (keys['ArrowLeft'] || ctrls.left) playerCar.position.x += 0.3;
+        if (keys['ArrowRight'] || ctrls.right) playerCar.position.x -= 0.3;
+
+        playerCar.position.x = Math.max(-14, Math.min(14, playerCar.position.x));
+        playerCar.position.z -= speed;
+
+        camera.position.set(playerCar.position.x * 0.5, 6, playerCar.position.z + 14);
+        camera.lookAt(playerCar.position.x, 2, playerCar.position.z - 10);
+        ground.position.z = playerCar.position.z;
+
+        roadSegments.forEach(s => { if (camera.position.z - s.position.z < -100) s.position.z -= 2000; });
+
+        obstacles.forEach((o, i) => {
+            if(playerCar.position.distanceTo(o.position) < 3.2) endGame();
+            if(o.position.z > playerCar.position.z + 20) {
+                o.position.z -= 1800; // إعادة تدوير العائق للأمام فوراً
+                o.position.x = (Math.random() - 0.5) * 26;
+            }
+        });
+
+        coins.forEach((c, i) => {
+            c.rotation.z += 0.1;
+            if(playerCar.position.distanceTo(c.position) < 2.5) {
+                score += 1000;
+                c.position.z -= 1800;
+            } else if(c.position.z > playerCar.position.z + 20) {
+                c.position.z -= 1800;
+            }
+        });
+
+        score += speed;
+        document.getElementById('currentScore').innerText = Math.floor(score);
+    }
+
+    // Controls Logic
+    const ctrls = { left: false, right: false, gas: false };
+    const keys = {};
+    function setupBtn(id, k) {
+        const el = document.getElementById(id);
+        el.addEventListener('touchstart', (e) => { e.preventDefault(); ctrls[k] = true; });
+        el.addEventListener('touchend', () => { ctrls[k] = false; });
+    }
+    setupBtn('btnLeft', 'left'); setupBtn('btnRight', 'right'); setupBtn('btnGas', 'gas');
+    window.addEventListener('keydown', e => keys[e.code] = true);
+    window.addEventListener('keyup', e => keys[e.code] = false);
+
+    function updateShopUI() {
+        document.getElementById('totalPointsDisplay').innerText = totalPoints;
+        const list = document.getElementById('carList');
+        list.innerHTML = '';
+        carData.forEach((car, idx) => {
+            const owned = ownedCars.includes(idx);
+            const active = currentCarIdx === idx;
+            list.innerHTML += `
+                <div class="car-item">
+                    <div><b>${car.name}</b><br><small>${owned?'مملوكة':car.price+' نقطة'}</small></div>
+                    <button class="btn" style="background:${active?'#10b981':(owned?'#4f46e5':'#f59e0b')}" 
+                    onclick="buyOrSelect(${idx})">${active?'نشطة':(owned?'اختيار':'شراء')}</button>
+                </div>`;
+        });
+    }
+
+    function buyOrSelect(idx) {
+        if(ownedCars.includes(idx)) currentCarIdx = idx;
+        else if(totalPoints >= carData[idx].price) {
+            totalPoints -= carData[idx].price;
+            ownedCars.push(idx);
+            currentCarIdx = idx;
+            localStorage.setItem('carPoints', totalPoints);
+            localStorage.setItem('ownedCars', JSON.stringify(ownedCars));
+        }
+        localStorage.setItem('selectedCar', currentCarIdx);
+        createPlayerCar();
+        updateShopUI();
+    }
+
+    function toggleShop(s) { document.getElementById('shop').style.display = s ? 'flex' : 'none'; }
+    function redirectToWhatsApp() { window.open('https://wa.me/201213703138?text=أريد شحن عملات', '_blank'); }
+    function animate() { requestAnimationFrame(animate); update(); renderer.render(scene, camera); }
+    function onWindowResize() { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); }
+    window.onload = init;
+</script>
 </body>
 </html>
